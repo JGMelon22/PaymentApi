@@ -1,0 +1,11 @@
+@PaymentApi_HostAddress = http://localhost:5230
+
+GET {{PaymentApi_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{PaymentApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
