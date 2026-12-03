@@ -1,4 +1,3 @@
-
 namespace PaymentApi.Application.Dtos;
 
 public sealed class StripePaymentIntentObject

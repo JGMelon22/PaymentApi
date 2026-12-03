@@ -110,21 +110,25 @@ public sealed class PaymentService(
         return new PaymentResult(ToResponse(payment));
     }
 
-    private static PaymentResponse ToResponse(Payment p) => new(
-        p.Id,
-        p.OutTradeNo,
-        p.Amount,
-        p.Status,
-        p.Method,
-        p.QrCode,
-        p.QrCodeImageUrl,
-        p.CreatedAt,
-        p.UpdatedAt,
-        p.ExpiresAt
-    );
+    private static PaymentResponse ToResponse(Payment p)
+    {
+        return new PaymentResponse(
+            p.Id,
+            p.OutTradeNo,
+            p.Amount,
+            p.Status,
+            p.Method,
+            p.QrCode,
+            p.QrCodeImageUrl,
+            p.CreatedAt,
+            p.UpdatedAt,
+            p.ExpiresAt
+        );
+    }
 
-    private static PaymentStatus? MapStripeEventType(string eventType) =>
-        eventType switch
+    private static PaymentStatus? MapStripeEventType(string eventType)
+    {
+        return eventType switch
         {
             "payment_intent.succeeded" => PaymentStatus.Paid,
             "payment_intent.payment_failed" => PaymentStatus.Failed,
@@ -132,4 +136,5 @@ public sealed class PaymentService(
             "payment_intent.processing" => PaymentStatus.Pending,
             _ => null
         };
+    }
 }

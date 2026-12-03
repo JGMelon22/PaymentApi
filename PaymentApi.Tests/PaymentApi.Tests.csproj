@@ -20,7 +20,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\PaymentApi.Api\PaymentApi.Api.csproj" />
+        <ProjectReference Include="..\PaymentApi.Api\PaymentApi.Api.csproj"/>
     </ItemGroup>
 
 </Project>
