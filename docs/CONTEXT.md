@@ -1,6 +1,6 @@
 # CONTEXT — Payment API (Desafio Juntos Se Faz)
 
-**Status**: Status: passo 4 de 11 — em andamento
+**Status**: Status: passo 5 de 11 — concluído
 
 > Documento de handoff entre sessões de desenvolvimento. Colar no início de um novo chat para retomar o contexto sem reescrever decisões.
 
@@ -63,6 +63,7 @@
     │   │   └── PaymentApi.Api.csproj         # UserSecretsId aqui
     │   ├── PaymentApi.Application/
     │   │   ├── Services/
+    │   │   │   ├── IPaymentService.cs
     │   │   │   └── PaymentService.cs
     │   │   ├── Contracts/
     │   │   │   ├── IPaymentGateway.cs
@@ -72,12 +73,17 @@
     │   │   │   ├── CreatePaymentRequest.cs
     │   │   │   ├── CreatePaymentResponse.cs
     │   │   │   ├── PaymentResponse.cs
-    │   │   │   └── StripeWebhookPayload.cs   # DTO próprio (Application não depende do SDK)
+    │   │   │   ├── StripeEventData.cs
+    │   │   │   ├── StripePaymentIntentObject.cs
+    │   │   │   └── StripeWebhookPayload.cs
     │   │   ├── Results/
     │   │   │   ├── PaymentResult.cs          # union
     │   │   │   ├── GatewayResult.cs          # union
-    │   │   │   ├── WebhookEventResult.cs     # union (evento válido | assinatura inválida)
-    │   │   │   └── Errors.cs                 # ValidationError, GatewayError, NotFoundError
+    │   │   │   ├── WebhookEventResult.cs     # union
+    │   │   │   ├── ValidationError.cs
+    │   │   │   ├── NotFoundError.cs
+    │   │   │   ├── GatewayError.cs
+    │   │   │   └── GatewayPayment.cs
     │   │   └── Options/
     │   │       └── StripeOptions.cs
     │   ├── PaymentApi.Domain/
@@ -91,19 +97,18 @@
     │       │   ├── AppDbContext.cs
     │       │   └── PaymentRepository.cs
     │       └── Gateways/
-    │           ├── StripeGateway.cs          # usa Stripe.net; único lugar que conhece o SDK
-    │           └── Models/                    # modelos de resposta da Stripe (PaymentIntent, etc.), se necessário
+    │           └── StripeGateway.cs
     ├── tests/
     │   └── PaymentApi.Tests/
     │       ├── PaymentServiceTests.cs
     │       └── StripeGatewayTests.cs
     ├── docs/
-    │   ├── CONTEXT.md                         # este arquivo
-    │   └── ARCHITECTURE.md                    # a criar após contratos
+    │   ├── CONTEXT.md
+    │   └── ARCHITECTURE.md
     ├── .env.example
     ├── Dockerfile
     ├── README.md
-    └── PaymentApi.sln
+    └── PaymentApi.slnx
 
 ## 5. Modelo de domínio
 
@@ -138,31 +143,38 @@
 ### Union types (.NET 11)
 
     // Application/Results/PaymentResult.cs
-    public readonly union PaymentResult(
-        CreatePaymentResponse Created,
-        PaymentResponse Found,
-        ValidationError Validation,
-        NotFoundError NotFound,
-        GatewayError Gateway
+    public union PaymentResult(
+        CreatePaymentResponse,
+        PaymentResponse,
+        ValidationError,
+        NotFoundError,
+        GatewayError
     );
 
     // Application/Results/GatewayResult.cs
-    public readonly union GatewayResult(
-        GatewayPayment Success,
-        GatewayError Failure
+    public union GatewayResult(
+        GatewayPayment,
+        GatewayError
     );
 
     // Application/Results/WebhookEventResult.cs
-    public readonly union WebhookEventResult(
-        StripeWebhookPayload Valid,
-        ValidationError Invalid
+    public union WebhookEventResult(
+        StripeWebhookPayload,
+        ValidationError
     );
 
-    // Application/Results/Errors.cs
+### Errors e Tipos Auxiliares (1 tipo por arquivo)
+
+    // Application/Results/ValidationError.cs
     public sealed record ValidationError(string Field, string Message);
+
+    // Application/Results/NotFoundError.cs
     public sealed record NotFoundError(string Resource, string Identifier);
+
+    // Application/Results/GatewayError.cs
     public sealed record GatewayError(int StatusCode, string Code, string Message);
 
+    // Application/Results/GatewayPayment.cs
     public sealed record GatewayPayment(
         string TransactionId,      // PaymentIntent.Id (pi_...)
         string QrCode,             // next_action.pix_display_qr_code.data (copia-e-cola)
@@ -463,7 +475,8 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - [ ] Seção "uso de IA" no README (se usar)
 - [ ] Pix habilitado e testado na conta Stripe (modo teste)
 - [ ] Webhook Stripe testado (Stripe CLI `stripe listen` ou teste unitário com assinatura gerada)
-- [ ] Migration `InitialCreate` commitada e `Database.Migrate()` no startup
+- [x] Migration `InitialCreate` commitada no repositório
+- [ ] `Database.Migrate()` no startup (decidido deixar para a etapa de deploy)
 
 ## 13. Próximos passos (ordem de execução)
 
