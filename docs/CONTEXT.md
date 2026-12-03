@@ -1,6 +1,6 @@
 # CONTEXT — Payment API (Desafio Juntos Se Faz)
 
-**Status**: passo 2 de 11 — concluído" antes de ir pro 3
+**Status**: Status: passo 4 de 11 — em andamento
 
 > Documento de handoff entre sessões de desenvolvimento. Colar no início de um novo chat para retomar o contexto sem reescrever decisões.
 

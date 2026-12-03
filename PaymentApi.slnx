@@ -3,6 +3,7 @@
         <Project Path="PaymentApi.Api\PaymentApi.Api.csproj"/>
         <Project Path="PaymentApi.Application/PaymentApi.Application.csproj"/>
         <Project Path="PaymentApi.Domain/PaymentApi.Domain.csproj"/>
+        <Project Path="PaymentApi.Infrastructure/PaymentApi.Infrastructure.csproj"/>
     </Folder>
     <Folder Name="/tests/">
         <Project Path="PaymentApi.Tests/PaymentApi.Tests.csproj"/>
