@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>PaymentApi.Api</RootNamespace>
         <UserSecretsId>273c4db9-163e-4445-8984-fbd8ef59ac66</UserSecretsId>
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     </PropertyGroup>
 
     <ItemGroup>
@@ -19,6 +20,12 @@
     <ItemGroup>
         <ProjectReference Include="..\PaymentApi.Application\PaymentApi.Application.csproj"/>
         <ProjectReference Include="..\PaymentApi.Infrastructure\PaymentApi.Infrastructure.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Include="..\.dockerignore">
+        <Link>.dockerignore</Link>
+      </Content>
     </ItemGroup>
 
 </Project>
