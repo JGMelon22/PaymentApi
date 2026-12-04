@@ -75,39 +75,42 @@ public sealed class PaymentService(
         return new PaymentResult(ToResponse(payment));
     }
 
-    public async Task<PaymentResult> HandleWebhookAsync(string rawBody, string stripeSignature,
-        CancellationToken ct)
+    public async Task<WebhookEventResult> HandleWebhookAsync(
+        string rawBody, string stripeSignature, CancellationToken ct)
     {
         var payload = gateway.ValidateAndParseWebhook(rawBody, stripeSignature);
 
         if (payload is null)
-            return new PaymentResult(new ValidationError("Stripe-Signature",
+            return new WebhookEventResult(new ValidationError(
+                "Stripe-Signature",
                 "Invalid webhook signature or malformed payload."));
 
         if (!payload.Data.Object.Metadata.TryGetValue("out_trade_no", out var outTradeNo) ||
             string.IsNullOrWhiteSpace(outTradeNo))
-            return new PaymentResult(new ValidationError("metadata.out_trade_no",
+            return new WebhookEventResult(new ValidationError(
+                "metadata.out_trade_no",
                 "Missing out_trade_no in PaymentIntent metadata."));
 
         var payment = await repository.GetByOutTradeNoAsync(outTradeNo, ct);
 
         if (payment is null)
-            return new PaymentResult(new NotFoundError("Payment", outTradeNo));
+            return new WebhookEventResult(new NotFoundError("Payment", outTradeNo));
 
+        // Idempotência: status final → no-op, retorna 200 (Stripe para de retentar)
         if (payment.Status is PaymentStatus.Paid or PaymentStatus.Expired or PaymentStatus.Failed)
-            return new PaymentResult(ToResponse(payment));
+            return payload;
 
         var newStatus = MapStripeEventType(payload.Type);
 
         if (newStatus is null)
-            return new PaymentResult(new ValidationError("type", $"Unknown event type: {payload.Type}"));
+            return payload;
 
         payment.Status = newStatus.Value;
         payment.UpdatedAt = DateTime.UtcNow;
 
         await repository.SaveChangesAsync(ct);
 
-        return new PaymentResult(ToResponse(payment));
+        return payload;
     }
 
     private static PaymentResponse ToResponse(Payment p)

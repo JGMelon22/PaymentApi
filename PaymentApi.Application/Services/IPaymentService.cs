@@ -7,5 +7,5 @@ public interface IPaymentService
 {
     Task<PaymentResult> CreateAsync(CreatePaymentRequest request, CancellationToken ct);
     Task<PaymentResult> GetByIdAsync(Guid id, CancellationToken ct);
-    Task<PaymentResult> HandleWebhookAsync(string rawBody, string stripeSignature, CancellationToken ct);
+    Task<WebhookEventResult> HandleWebhookAsync(string rawBody, string stripeSignature, CancellationToken ct);
 }
