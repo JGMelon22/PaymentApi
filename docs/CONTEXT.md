@@ -1,6 +1,6 @@
 # CONTEXT — Payment API (Desafio Juntos Se Faz)
 
-**Status**: passo 6 de 11 — concluído
+**Status**: passo 8 de 11 — Testes concluídos. Dockerfile pronto. Falta Render e README.
 
 > Documento de handoff entre sessões de desenvolvimento. Colar no início de um novo chat para retomar o contexto sem reescrever decisões.
 
@@ -101,7 +101,6 @@
     ├── tests/
     │   └── PaymentApi.Tests/
     │       ├── PaymentServiceTests.cs
-    │       └── StripeGatewayTests.cs
     ├── docs/
     │   ├── CONTEXT.md
     │   └── ARCHITECTURE.md
@@ -390,14 +389,12 @@
     {
         public const string SectionName = "Stripe";
         public string SecretKey { get; init; } = string.Empty;      // sk_test_...
-        public string PublishableKey { get; init; } = string.Empty; // pk_test_... (não usada no backend; opcional)
         public string WebhookSecret { get; init; } = string.Empty;  // whsec_...
     }
 
 ### `.env.example`
 
     Stripe__SecretKey=
-    Stripe__PublishableKey=
     Stripe__WebhookSecret=
     ConnectionStrings__Default=Host=localhost;Port=5432;Database=payments;Username=postgres;Password=postgres
     ASPNETCORE_ENVIRONMENT=Development
@@ -433,14 +430,6 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 | `Should_NotChangeStatus_When_WebhookReceivedForAlreadyFinalPayment` | idempotência |
 | `Should_IgnoreEvent_When_WebhookTypeIsNotHandled` | tipos não tratados → 200 sem alterar |
 
-### `StripeGatewayTests` (opcional, se sobrar tempo)
-
-| Teste | Cobre |
-|---|---|
-| `Should_ReturnValid_When_SignatureIsValid` | assinatura OK (gerar `t=...,v1=HMAC` com o secret de teste e timestamp atual) |
-| `Should_ReturnInvalid_When_SignatureIsInvalid` | assinatura inválida/adulterada |
-| `Should_ReturnInvalid_When_PayloadIsTampered` | body alterado após assinar |
-
 > Testes de payload/HTTP do `CreatePixPaymentAsync` ficam fora do escopo: exigiriam mockar o transporte do SDK.
 
 ## 11. Decisões travadas (log)
@@ -463,7 +452,13 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - **`WebhookEventResult` inclui `NotFoundError`**: o webhook tem três desfechos (payload válido → 200, assinatura inválida → 400, `out_trade_no` inexistente → 404). Union de 3 casos.
 - **Eventos desconhecidos do Stripe → 200 sem alterar**: `payment_intent.requires_action` e afins não mudam estado. Retornar 400 faria a Stripe retentar indefinidamente o mesmo evento.
 - **`HandleWebhookAsync` retorna o `payload` original em sucesso**: o endpoint só precisa saber que o evento foi processado (200). O `Payment` já foi persistido dentro do serviço.
+- **PublishableKey removida**: Não é usada pelo backend; removida do StripeOptions e dos User Secrets para manter o código limpo.
+- **PublishableKey removida**: Não é usada pelo backend; removida do `StripeOptions` e dos User Secrets para manter o código limpo.
+- **Testes do Gateway removidos**: Testar a integração HTTP do `StripeGateway` exigiria mocks complexos (ou WireMock), o que foge do escopo KISS. O foco dos testes ficou 100% na regra de negócio do `PaymentService`.
 
+## 12. Checklist de Conclusão
+
+**Concluído:**
 - [x] `dotnet build` limpo (sem warnings relevantes)
 - [x] Swagger acessível em `/swagger`
 - [x] Endpoints de pagamento implementados (POST/GET com switch de union)
@@ -471,16 +466,19 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - [x] Validação automática de Data Annotations via `AddValidation()`
 - [x] Migration `InitialCreate` commitada no repositório
 - [x] `Database.Migrate()` no startup
-- [ ] `dotnet test` verde
+- [x] Pix habilitado e testado na conta Stripe (modo teste)
+- [x] Webhook Stripe testado (Stripe CLI `stripe listen` ou teste unitário com assinatura gerada)
+- [x] `dotnet test` verde
+- [x] Dockerfile builda e roda
+
+**Pendente:**
+
 - [ ] `.env.example` completo (variáveis `Stripe__*`, sem `Pagsmile__*`)
 - [ ] README com todas as seções do edital
-- [ ] Dockerfile builda e roda
 - [ ] Deploy no Render funcionando
 - [ ] Commits em Conventional Commits (não squashar tudo em um)
 - [ ] `docs/ARCHITECTURE.md` escrito (diagrama de camadas + fluxo)
 - [ ] Seção "uso de IA" no README (se usar)
-- [ ] Pix habilitado e testado na conta Stripe (modo teste)
-- [ ] Webhook Stripe testado (Stripe CLI `stripe listen` ou teste unitário com assinatura gerada)
 
 ## 13. Próximos passos (ordem de execução)
 
@@ -490,8 +488,8 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 4. Infrastructure (DbContext, repository, `StripeGateway`, `StripeOptions`)
 5. Migration inicial (`dotnet ef migrations add InitialCreate`) + `Database.Migrate()` no Program.cs
 6. Api (`Program.cs`, endpoints, DI, Swagger, Data Annotations)
-7. Testes (`PaymentServiceTests` primeiro)
-8. Dockerfile + `.env.example`
+7. ~~Testes (`PaymentServiceTests` primeiro)~~ (Concluído)
+8. ~~Dockerfile + `.env.example`~~ (Concluído)
 9. README + `ARCHITECTURE.md`
 10. Deploy no Render
 11. Revisão final + commits
