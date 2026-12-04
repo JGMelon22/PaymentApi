@@ -32,7 +32,8 @@ public sealed class StripeGateway : IStripeGateway
             {
                 Amount = amountInCents,
                 Currency = "brl",
-                AllowedPaymentMethodTypes = new List<string> { "pix" },
+                AllowedPaymentMethodTypes = ["pix"],
+                Confirm = true,
 
                 // O Metadata é como o Webhook vai nos achar depois!
                 Metadata = new Dictionary<string, string>
@@ -43,17 +44,16 @@ public sealed class StripeGateway : IStripeGateway
                 // Dados do cliente (exigidos para Pix no Brasil)
                 PaymentMethodData = new PaymentIntentPaymentMethodDataOptions
                 {
+                    Type = "pix", 
                     BillingDetails = new PaymentIntentPaymentMethodDataBillingDetailsOptions
                     {
                         Name = request.CustomerName,
-                        Email = request.CustomerEmail
+                        Email = request.CustomerEmail,
+                        TaxId = request.CustomerDocument
                     }
                 }
             };
-
-            // Adicionando o TaxId (CPF) - a API da Stripe para Pix exige isso.
-            options.PaymentMethodData.BillingDetails.TaxId = request.CustomerDocument;
-
+            
             var intent = await service.CreateAsync(options, cancellationToken: ct);
 
             // Extraindo os dados do QR Code do Pix

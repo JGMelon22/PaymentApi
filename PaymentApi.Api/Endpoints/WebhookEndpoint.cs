@@ -20,7 +20,7 @@ internal static class WebhookEndpoint
 
     internal static async Task<IResult> HandleStripeWebhookAsync(
         HttpRequest request,
-        IPaymentService service,
+            IPaymentService service,
         CancellationToken ct)
     {
         using var reader = new StreamReader(request.Body);
