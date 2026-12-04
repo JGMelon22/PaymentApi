@@ -1,6 +1,6 @@
 # CONTEXT — Payment API (Desafio Juntos Se Faz)
 
-**Status**: passo 8 de 11 — Testes concluídos. Dockerfile pronto. Falta Render e README.
+**Status**: Concluído — deploy em produção, testes verdes, documentação finalizada.
 
 > Documento de handoff entre sessões de desenvolvimento. Colar no início de um novo chat para retomar o contexto sem reescrever decisões.
 
@@ -470,23 +470,22 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - [x] `dotnet test` verde
 - [x] Dockerfile builda e roda
 - [x] `.env.example` completo (variáveis `Stripe__*`, sem `Pagsmile__*`)
+- [x] README com todas as seções do edital
+- [x] `docs/ARCHITECTURE.md` escrito (diagrama de camadas + fluxo)
+- [x] Seção "uso de IA" no README
+- [x] Deploy no Render funcionando
+- [x] Webhook em produção cadastrado no Dashboard da Stripe
+- [x] Commits em Conventional Commits
 
-**Pendente:**
-- [ ] README com todas as seções do edital
-- [ ] Deploy no Render funcionando
-- [ ] Commits em Conventional Commits (não squashar tudo em um)
-- [ ] `docs/ARCHITECTURE.md` escrito (diagrama de camadas + fluxo)
-- [ ] Seção "uso de IA" no README (se usar)
+## 13. Encerramento
 
-## 13. Próximos passos (ordem de execução)
-1. Criar solution + projetos + referências (API e Tests criados; faltam os 3 Class Libraries) — **(Concluído)**
-2. Domain (enums + `Payment`) — **(Concluído)**
-3. Application (DTOs, interfaces, unions, errors, `PaymentService`) — **(Concluído)**
-4. Infrastructure (DbContext, repository, `StripeGateway`, `StripeOptions`) — **(Concluído)**
-5. Migration inicial (`dotnet ef migrations add InitialCreate`) + `Database.Migrate()` no `Program.cs` — **(Concluído)**
-6. API (`Program.cs`, endpoints, DI, Swagger, Data Annotations) — **(Concluído)**
-7. Testes (`PaymentServiceTests` primeiro) — **(Concluído)**
-8. Dockerfile + `.env.example` — **(Concluído)**
-9. README + `ARCHITECTURE.md` — **(Pendente)**
-10. Deploy no Render — **(Em andamento)**
-11. Revisão final + commits — **(Pendente)**
+Projeto **concluído**. Todos os 11 passos do plano original foram executados:
+
+- **API em produção:** https://paymentapi-efx3.onrender.com
+- **Swagger:** https://paymentapi-efx3.onrender.com/swagger
+- **Banco:** PostgreSQL gerenciado no Render (migrations no startup)
+- **Webhook:** cadastrado no Dashboard da Stripe
+- **Testes:** `dotnet test` verde (PaymentService, NUnit + NSubstitute)
+- **Docs:** README + ARCHITECTURE + este CONTEXT
+
+Este documento fica como **registro histórico** das decisões tomadas ao longo do desenvolvimento.
