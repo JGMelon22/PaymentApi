@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PaymentApi.Api.Endpoints;
 using PaymentApi.Application.Contracts;
 using PaymentApi.Application.Options;
 using PaymentApi.Application.Services;
@@ -32,4 +33,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapPaymentEndpoints();
+app.MapWebhookEndpoints();
+
 app.Run();
