@@ -1,6 +1,6 @@
 # CONTEXT — Payment API (Desafio Juntos Se Faz)
 
-**Status**: Status: passo 5 de 11 — concluído
+**Status**: passo 6 de 11 — concluído
 
 > Documento de handoff entre sessões de desenvolvimento. Colar no início de um novo chat para retomar o contexto sem reescrever decisões.
 
@@ -460,12 +460,18 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - **User Secrets + env vars**: mesmo binding, `Stripe:SecretKey` ↔ `Stripe__SecretKey`.
 - **Migrations do EF Core**: padrão de mercado; `context.Database.Migrate()` no startup garante schema no Render. Migrations commitadas no repo.
 - **Commits semânticos em PT-BR**: tipo e escopo em inglês (padrão Conventional Commits), descrição em português.
+- **`WebhookEventResult` inclui `NotFoundError`**: o webhook tem três desfechos (payload válido → 200, assinatura inválida → 400, `out_trade_no` inexistente → 404). Union de 3 casos.
+- **Eventos desconhecidos do Stripe → 200 sem alterar**: `payment_intent.requires_action` e afins não mudam estado. Retornar 400 faria a Stripe retentar indefinidamente o mesmo evento.
+- **`HandleWebhookAsync` retorna o `payload` original em sucesso**: o endpoint só precisa saber que o evento foi processado (200). O `Payment` já foi persistido dentro do serviço.
 
-## 12. Checklist antes de entregar
-
-- [ ] `dotnet build` limpo (sem warnings relevantes)
+- [x] `dotnet build` limpo (sem warnings relevantes)
+- [x] Swagger acessível em `/swagger`
+- [x] Endpoints de pagamento implementados (POST/GET com switch de union)
+- [x] Endpoint de webhook com validação de assinatura (raw body + header)
+- [x] Validação automática de Data Annotations via `AddValidation()`
+- [x] Migration `InitialCreate` commitada no repositório
+- [x] `Database.Migrate()` no startup
 - [ ] `dotnet test` verde
-- [ ] Swagger acessível em `/swagger`
 - [ ] `.env.example` completo (variáveis `Stripe__*`, sem `Pagsmile__*`)
 - [ ] README com todas as seções do edital
 - [ ] Dockerfile builda e roda
@@ -475,8 +481,6 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - [ ] Seção "uso de IA" no README (se usar)
 - [ ] Pix habilitado e testado na conta Stripe (modo teste)
 - [ ] Webhook Stripe testado (Stripe CLI `stripe listen` ou teste unitário com assinatura gerada)
-- [x] Migration `InitialCreate` commitada no repositório
-- [ ] `Database.Migrate()` no startup (decidido deixar para a etapa de deploy)
 
 ## 13. Próximos passos (ordem de execução)
 
