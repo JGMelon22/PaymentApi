@@ -447,12 +447,11 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - **Service Pattern sem repositório genérico**: `IPaymentRepository` fino (só métodos usados) para manter testabilidade com NSubstitute.
 - **Union Types**: substitui Result pattern; a API serializa direto para JSON body (funciona para POST/GET com body; não funciona para route/query).
 - **User Secrets + env vars**: mesmo binding, `Stripe:SecretKey` ↔ `Stripe__SecretKey`.
-- **Migrations do EF Core**: padrão de mercado; `context.Database.Migrate()` no startup garante schema no Render. Migrations commitadas no repo.
+- **Migrations do EF Core**: context.Database.Migrate() será executado no startup do Program.cs para garantir que o schema do Render esteja sempre atualizado sem precisar de comandos manuais.
 - **Commits semânticos em PT-BR**: tipo e escopo em inglês (padrão Conventional Commits), descrição em português.
 - **`WebhookEventResult` inclui `NotFoundError`**: o webhook tem três desfechos (payload válido → 200, assinatura inválida → 400, `out_trade_no` inexistente → 404). Union de 3 casos.
 - **Eventos desconhecidos do Stripe → 200 sem alterar**: `payment_intent.requires_action` e afins não mudam estado. Retornar 400 faria a Stripe retentar indefinidamente o mesmo evento.
 - **`HandleWebhookAsync` retorna o `payload` original em sucesso**: o endpoint só precisa saber que o evento foi processado (200). O `Payment` já foi persistido dentro do serviço.
-- **PublishableKey removida**: Não é usada pelo backend; removida do StripeOptions e dos User Secrets para manter o código limpo.
 - **PublishableKey removida**: Não é usada pelo backend; removida do `StripeOptions` e dos User Secrets para manter o código limpo.
 - **Testes do Gateway removidos**: Testar a integração HTTP do `StripeGateway` exigiria mocks complexos (ou WireMock), o que foge do escopo KISS. O foco dos testes ficou 100% na regra de negócio do `PaymentService`.
 
@@ -470,10 +469,9 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - [x] Webhook Stripe testado (Stripe CLI `stripe listen` ou teste unitário com assinatura gerada)
 - [x] `dotnet test` verde
 - [x] Dockerfile builda e roda
+- [x] `.env.example` completo (variáveis `Stripe__*`, sem `Pagsmile__*`)
 
 **Pendente:**
-
-- [ ] `.env.example` completo (variáveis `Stripe__*`, sem `Pagsmile__*`)
 - [ ] README com todas as seções do edital
 - [ ] Deploy no Render funcionando
 - [ ] Commits em Conventional Commits (não squashar tudo em um)
@@ -481,15 +479,14 @@ Nomenclatura: `Should_ExpectedBehavior_When_StateUnderTest`
 - [ ] Seção "uso de IA" no README (se usar)
 
 ## 13. Próximos passos (ordem de execução)
-
-1. Criar solution + projetos + referências (Api e Tests criados; faltam os 3 class libs)
-2. Domain (enums + `Payment`)
-3. Application (DTOs, interfaces, unions, errors, `PaymentService`)
-4. Infrastructure (DbContext, repository, `StripeGateway`, `StripeOptions`)
-5. Migration inicial (`dotnet ef migrations add InitialCreate`) + `Database.Migrate()` no Program.cs
-6. Api (`Program.cs`, endpoints, DI, Swagger, Data Annotations)
-7. ~~Testes (`PaymentServiceTests` primeiro)~~ (Concluído)
-8. ~~Dockerfile + `.env.example`~~ (Concluído)
-9. README + `ARCHITECTURE.md`
-10. Deploy no Render
-11. Revisão final + commits
+1. Criar solution + projetos + referências (API e Tests criados; faltam os 3 Class Libraries) — **(Concluído)**
+2. Domain (enums + `Payment`) — **(Concluído)**
+3. Application (DTOs, interfaces, unions, errors, `PaymentService`) — **(Concluído)**
+4. Infrastructure (DbContext, repository, `StripeGateway`, `StripeOptions`) — **(Concluído)**
+5. Migration inicial (`dotnet ef migrations add InitialCreate`) + `Database.Migrate()` no `Program.cs` — **(Concluído)**
+6. API (`Program.cs`, endpoints, DI, Swagger, Data Annotations) — **(Concluído)**
+7. Testes (`PaymentServiceTests` primeiro) — **(Concluído)**
+8. Dockerfile + `.env.example` — **(Concluído)**
+9. README + `ARCHITECTURE.md` — **(Pendente)**
+10. Deploy no Render — **(Em andamento)**
+11. Revisão final + commits — **(Pendente)**
